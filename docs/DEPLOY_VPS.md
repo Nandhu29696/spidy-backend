@@ -13,8 +13,8 @@ which is **gitignored and never committed**.
 ## What runs where
 
 ```
- phone / web ──► nginx (:443, TLS)  ──►  127.0.0.1:8000  ──►  Docker: spidy-backend
-                 deploy/nginx-spidy.conf      (loopback)        docker-compose.yml
+ phone / web ──► nginx (:443, TLS)  ──►  127.0.0.1:8010  ──►  Docker: spidy-backend
+                 deploy/nginx-spidy.conf      (loopback)        docker-compose.prod.yml
                                                                        │
                                                       Hostinger MySQL (remote, TLS)
                                                       named volume: spidy_voice
@@ -54,7 +54,7 @@ nano .env.production            # see "Filling .env.production" below
 docker compose up -d --build
 
 # 4. Confirm it's healthy on loopback.
-curl -s http://127.0.0.1:8000/health      # -> {"status":"ok","product":"personal"}
+curl -s http://127.0.0.1:8010/health      # -> {"status":"ok","product":"personal"}
 
 # 5. Put nginx in front.
 sudo cp deploy/nginx-spidy.conf /etc/nginx/sites-available/spidy
@@ -125,3 +125,24 @@ docker run --rm -v spidy_voice:/v -v "$PWD":/out alpine \
   yet) — a few seconds per sentence on CPU.
 - The container runs a single worker by design; scale by VPS resources, not by
   adding workers (the in-memory nonce cache is per-process).
+
+---
+
+## Host port (avoiding conflicts with other VPS projects)
+
+SPIDY's container listens on 8000 **inside** the container, but publishes to
+**`127.0.0.1:8010`** on the host (8000 was already taken by another project).
+If 8010 is also in use, pick a free one without editing files:
+
+```bash
+# check what's free
+sudo ss -ltnp | grep -E ':(8010|8011|8012)'    # empty line = free
+# run on a different host port:
+SPIDY_HOST_PORT=8011 docker compose up -d --build
+```
+
+If you change the host port, update `proxy_pass` in `deploy/nginx-spidy.conf`
+and the health-check port in `deploy/deploy.sh` to match.
+
+This repo's compose file is named **`docker-compose.prod.yml`** to match this
+VPS's `COMPOSE_FILE` convention, so `docker compose up` finds it with no `-f`.
