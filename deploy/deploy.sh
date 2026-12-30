@@ -42,8 +42,8 @@ docker compose up -d
 
 echo "==> Waiting for health"
 for i in $(seq 1 20); do
-  if curl -fsS http://127.0.0.1:8010/health >/dev/null 2>&1; then
-    echo "    healthy: $(curl -fsS http://127.0.0.1:8010/health)"
+  if curl -fsS http://127.0.0.1:8020/health >/dev/null 2>&1; then
+    echo "    healthy: $(curl -fsS http://127.0.0.1:8020/health)"
     break
   fi
   if [[ "$i" == "20" ]]; then
@@ -57,4 +57,4 @@ done
 echo "==> Pruning old images"
 docker image prune -f >/dev/null 2>&1 || true
 
-echo "==> Done. SPIDY backend is live on 127.0.0.1:8010 (behind nginx)."
+echo "==> Done. SPIDY backend is live on 127.0.0.1:8020 (behind nginx)."

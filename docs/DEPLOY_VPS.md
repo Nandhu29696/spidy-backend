@@ -13,7 +13,7 @@ which is **gitignored and never committed**.
 ## What runs where
 
 ```
- phone / web ──► nginx (:443, TLS)  ──►  127.0.0.1:8010  ──►  Docker: spidy-backend
+ phone / web ──► nginx (:443, TLS)  ──►  127.0.0.1:8020  ──►  Docker: spidy-backend
                  deploy/nginx-spidy.conf      (loopback)        docker-compose.prod.yml
                                                                        │
                                                       Hostinger MySQL (remote, TLS)
@@ -54,7 +54,7 @@ nano .env.production            # see "Filling .env.production" below
 docker compose up -d --build
 
 # 4. Confirm it's healthy on loopback.
-curl -s http://127.0.0.1:8010/health      # -> {"status":"ok","product":"personal"}
+curl -s http://127.0.0.1:8020/health      # -> {"status":"ok","product":"personal"}
 
 # 5. Put nginx in front.
 sudo cp deploy/nginx-spidy.conf /etc/nginx/sites-available/spidy
@@ -131,14 +131,14 @@ docker run --rm -v spidy_voice:/v -v "$PWD":/out alpine \
 ## Host port (avoiding conflicts with other VPS projects)
 
 SPIDY's container listens on 8000 **inside** the container, but publishes to
-**`127.0.0.1:8010`** on the host (8000 was already taken by another project).
+**`127.0.0.1:8020`** on the host (8000 was already taken by another project).
 If 8010 is also in use, pick a free one without editing files:
 
 ```bash
 # check what's free
-sudo ss -ltnp | grep -E ':(8010|8011|8012)'    # empty line = free
+sudo ss -ltnp | grep -E ':(8020|8021|8022)'    # empty line = free
 # run on a different host port:
-SPIDY_HOST_PORT=8011 docker compose up -d --build
+SPIDY_HOST_PORT=8021 docker compose up -d --build
 ```
 
 If you change the host port, update `proxy_pass` in `deploy/nginx-spidy.conf`
