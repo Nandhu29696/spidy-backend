@@ -1,0 +1,8 @@
+# Files that run on the Linux VPS must keep LF line endings regardless of the
+# committer's OS. A CR (\r) breaks bash ("bad interpreter: /usr/bin/env bash^M")
+# and can break Docker RUN steps.
+*.sh        text eol=lf
+*.yml       text eol=lf
+*.yaml      text eol=lf
+*.conf      text eol=lf
+Dockerfile  text eol=lf

@@ -1,0 +1,62 @@
+# SPIDY backend — VPS deployment (Docker Compose).
+#
+# Why Docker on a shared VPS: this box already runs 3 live projects, so SPIDY
+# must never starve them. The hard caps below (cpus / mem_limit) are enforced
+# by `docker compose up` on a non-swarm host, so this container can use at most
+# ~1.5 cores and 768 MB — the rest of the VPS stays free for the other apps.
+#
+# The container runs ONE uvicorn process on purpose (the replay-nonce cache and
+# the AI rate cap live in memory), so no Redis is needed: see
+# SPIDY_NONCE_CACHE_BACKEND=memory in .env.production.
+#
+# Secrets: never commit .env.production. Copy .env.production.example to
+# .env.production on the VPS and fill it there. See docs/DEPLOY_VPS.md.
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: spidy-backend:latest
+    container_name: spidy-backend
+    restart: unless-stopped
+
+    # Read all configuration (DB, keys, model) from this file on the VPS.
+    env_file:
+      - .env.production
+
+    # Bind to loopback only. The VPS's own nginx (see deploy/nginx-spidy.conf)
+    # terminates TLS and proxies to this. Nothing is exposed publicly here.
+    ports:
+      - "127.0.0.1:8000:8000"
+
+    # Hard resource ceiling so the 3 other projects on this VPS stay smooth.
+    cpus: 1.5
+    mem_limit: 768m
+    memswap_limit: 768m        # no extra swap — fail fast instead of thrashing
+    mem_reservation: 256m
+
+    # The owner's encrypted voice-clone sample must survive container rebuilds.
+    # A named volume is owned by the image's non-root "spidy" user, so no host
+    # chown dance is needed. VOICE_SAMPLE_DIR in the image defaults to
+    # /app/var/voice_samples (set it explicitly in .env.production to match).
+    volumes:
+      - spidy_voice:/app/var/voice_samples
+
+    # Container-level health check (independent of nginx).
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health',timeout=4).status==200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+volumes:
+  spidy_voice:
+    name: spidy_voice

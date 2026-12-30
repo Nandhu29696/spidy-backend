@@ -1,0 +1,59 @@
+name: backend-ci
+
+on:
+  push:
+  pull_request:
+  # Manual run from the Actions tab (also lets CI be re-run on demand).
+  workflow_dispatch:
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check app tests
+      - run: pytest -q
+
+  migration-check:
+    # Exercises the Alembic migration against a real MariaDB container — the
+    # engine family this project runs on in production (Hostinger MariaDB). The
+    # unit tests above run against in-memory SQLite (§25.0 Docker-less dev
+    # fallback) and can't catch a MySQL/MariaDB-specific migration bug (for
+    # example an identifier that a newer MariaDB reserves, such as `vector`).
+    runs-on: ubuntu-latest
+    services:
+      mariadb:
+        image: mariadb:11.4
+        env:
+          MARIADB_DATABASE: spidy_dev
+          MARIADB_USER: spidy
+          MARIADB_PASSWORD: spidy
+          MARIADB_ROOT_PASSWORD: root
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      # No SPIDY_DATABASE_URL: the backend builds the URL from these
+      # MYSQL_DATABASE_* settings (mysql+aiomysql). TLS off for the local
+      # container (production keeps it on).
+      MYSQL_DATABASE_HOST: 127.0.0.1
+      MYSQL_DATABASE_PORT: "3306"
+      MYSQL_DATABASE_NAME: spidy_dev
+      MYSQL_DATABASE_USER: spidy
+      MYSQL_DATABASE_PASSWORD: spidy
+      MYSQL_DATABASE_TLS: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: alembic upgrade head
+      - run: alembic downgrade base

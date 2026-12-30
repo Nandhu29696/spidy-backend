@@ -1,0 +1,31 @@
+# Environment / secrets — never commit real credentials.
+.env
+.env.*
+!.env.example
+!.env.production.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Local dev database / logs
+*.db
+*.sqlite
+*.log
+
+# Owner voice-clone samples (encrypted audio at rest) — never commit.
+var/
+
+# Eval run outputs
+eval_results/*.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
