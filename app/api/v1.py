@@ -8,6 +8,7 @@ from app.compliance.router import router as compliance_router
 from app.household.router import router as household_router
 from app.devices.router import router as devices_router
 from app.notifications.router import router as notifications_router
+from app.telemetry.router import router as telemetry_router
 from app.voice.clone import router as voice_clone_router
 from app.voice.live import router as voice_router
 
@@ -22,3 +23,4 @@ api_router.include_router(household_router)
 api_router.include_router(notifications_router)
 api_router.include_router(voice_router)
 api_router.include_router(voice_clone_router)
+api_router.include_router(telemetry_router)

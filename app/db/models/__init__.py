@@ -22,6 +22,7 @@ from app.db.models.passkey import Passkey
 from app.db.models.pending_action import PendingAction
 from app.db.models.refresh_token import RefreshToken
 from app.db.models.reminder import Reminder
+from app.db.models.telemetry import CallLogEntry, DeviceInfo
 from app.db.models.usage import UsageRecord
 from app.db.models.user import User
 from app.db.models.voice_sample import VoiceSample
@@ -39,4 +40,5 @@ __all__ = [
     "Invitation", "Membership", "Permission", "Role", "RolePermission",
     "Notification", "NotificationPreference",
     "Device", "OAuthAccount", "Passkey", "PendingAction", "RefreshToken", "Reminder", "UsageRecord",
+    "CallLogEntry", "DeviceInfo",
     "User", "VoiceSample"]
