@@ -12,6 +12,7 @@ RUN pip install -r requirements.txt
 COPY alembic.ini .
 COPY alembic ./alembic
 COPY app ./app
+COPY scripts ./scripts
 
 RUN useradd --create-home spidy
 # Create the voice-sample dir owned by spidy BEFORE dropping privileges, so a
